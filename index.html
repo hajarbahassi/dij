@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Nejma Assistant - Refonte Structurelle</title>
+    <style>
+        :root {
+            --bg-page: #f4f7f9;
+            --chat-white: #ffffff;
+            --soft-gray: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-dark: #1e293b;
+            --accent-blue: #0078d4;
+            --shadow-lux: 0 20px 50px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* --- STRUCTURE FLEXBOX CORRIGÉE --- */
+        #chatbot-workspace {
+            display: flex; /* Activation Flex */
+            flex-direction: column; /* Alignement Vertical */
+            width: 65%; 
+            height: 85vh; /* Contrainte de hauteur absolue */
+            min-width: 500px;
+            background: var(--chat-white);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lux);
+            border: 1px solid var(--border-color);
+            overflow: hidden; /* Empêche les débordements */
+        }
+
+        /* 1. HEADER (Taille fixe/naturelle) */
+        .chat-header {
+            flex-shrink: 0; /* Ne rétrécit pas */
+            padding: 20px 40px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: #fff;
+        }
+
+        .header-logo {
+            width: 45px;
+            height: 45px;
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-logo svg {
+            width: 28px;
+            fill: #000;
+        }
+
+        .header-info h1 {
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        /* 2. ZONE MESSAGES (PRIORITÉ MAXIMALE) */
+        .chat-flow {
+            flex-grow: 1; /* Prend tout l'espace disponible */
+            width: 100%;
+            padding: 40px 60px;
+            overflow-y: auto; /* Scroll interne */
+            background: var(--soft-gray);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scroll-behavior: smooth;
+        }
+
+        .chat-flow::-webkit-scrollbar { width: 6px; }
+        .chat-flow::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        .bubble {
+            max-width: 75%;
+            padding: 16px 24px;
+            font-size: 1rem;
+            line-height: 1.6;
+            border-radius: 18px;
+            animation: bubbleSlide 0.3s ease-out;
+        }
+
+        @keyframes bubbleSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bot-bubble {
+            background: #ffffff;
+            color: var(--text-dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .user-bubble {
+            background: var(--text-dark);
+            color: #ffffff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* 3. INPUT / FAQ (Fixé en bas) */
+        .interaction-area {
+            flex-shrink: 0; /* Ne rétrécit pas */
+            padding: 25px 40px;
+            background: #ffffff;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .faq-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .faq-item {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            padding: 12px 15px;
+            border-radius: 10px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .faq-item:hover {
+            border-color: var(--text-dark);
+            background: var(--soft-gray);
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 5px 40px;
+            font-size: 0.8rem;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            #chatbot-workspace { width: 100%; height: 100vh; border-radius: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="chatbot-workspace">
+        <header class="chat-header">
+            <div class="header-logo">
+                <svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                    <path d="M50 10 L50 50 L18 70 M50 50 L82 70" stroke="currentColor" stroke-width="2.5" fill="none"/>
+                    <line x1="50" y1="10" x2="50" y2="50" stroke="currentColor" stroke-width="2.5"/>
+                </svg>
+            </div>
+            <div class="header-info">
+                <h1>Auto Nejma Assistant</h1>
+                <p style="font-size: 0.75rem; color: var(--accent-blue); text-transform: uppercase;">Conciergerie</p>
+            </div>
+        </header>
+
+        <main class="chat-flow" id="chatDisplay">
+            <div class="bubble bot-bubble">
+                Bienvenue chez Auto Nejma. La structure du chat a été optimisée pour votre confort de lecture. Comment puis-je vous aider ?
+            </div>
+        </main>
+
+        <div id="typing" class="typing-indicator">Assistant écrit...</div>
+
+        <footer class="interaction-area">
+            <div class="faq-grid" id="faqGrid"></div>
+        </footer>
+    </div>
+
+    <script>
+        const CONTENT = [
+            { q: "Qui est Auto Nejma ?", a: "Auto Nejma est une entreprise marocaine spécialisée dans la vente de voitures neuves et reconnue comme un acteur majeur du marché automobile." },
+            { q: "Quelles sont vos marques ?", a: "Nous distribuons officiellement les marques Mercedes-Benz, BYD et smart au Maroc." },
+            { q: "Quels sont vos services ?", a: "Nous proposons la vente, l'après-vente, la maintenance complète et les pièces de rechange d'origine." },
+            { q: "Où se trouvent vos agences ?", a: "Retrouvez-nous dans nos showrooms à Casablanca, Rabat, Marrakech, Tanger et Agadir." },
+            { q: "Quel est votre positionnement ?", a: "Nous sommes spécialisés dans le segment haut de gamme et les solutions de mobilité électrique." },
+            { q: "Quelle est votre stratégie ?", a: "Notre vision repose sur la digitalisation, l'innovation et l'excellence du service client." }
+        ];
+
+        const display = document.getElementById('chatDisplay');
+        const grid = document.getElementById('faqGrid');
+        const typing = document.getElementById('typing');
+
+        function init() {
+            CONTENT.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'faq-item';
+                btn.textContent = item.q;
+                btn.onclick = () => {
+                    addMsg(item.q, 'user-bubble');
+                    typing.style.display = 'block';
+                    display.scrollTop = display.scrollHeight;
+                    
+                    setTimeout(() => {
+                        typing.style.display = 'none';
+                        addMsg(item.a, 'bot-bubble');
+                    }, 1000);
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function addMsg(text, className) {
+            const msg = document.createElement('div');
+            msg.className = `bubble ${className}`;
+            msg.textContent = text;
+            display.appendChild(msg);
+            display.scrollTop = display.scrollHeight;
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
